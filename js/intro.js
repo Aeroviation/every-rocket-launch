@@ -364,9 +364,9 @@
   if (replay) replay.addEventListener('click', () => { if (!App.reduceMotion) play(); });
 
   // Start as soon as the 3D scene is ready. With "reduce motion" turned on, skip the intro.
-  if (App.reduceMotion || !window.JetModel) {
+  if (App.reduceMotion || !window.JetModel || App.skipIntro) {
     body.classList.remove('intro');
-    if (replay) replay.hidden = true;
+    if (replay && !App.skipIntro) replay.hidden = true;   // a share link skips the intro, but it can still be replayed
     return;
   }
   body.classList.add('intro-wait');   // keep the screen dark until the scene has loaded

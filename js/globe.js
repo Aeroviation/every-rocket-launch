@@ -7,6 +7,8 @@
   App.launches.forEach((l) => { l.siteIso = l.site.iso; });
   // Countries you can click: ones that launched rockets, or host a launch site
   const spaceCountries = new Set(App.launches.flatMap((l) => [l.iso, l.siteIso]).filter(Boolean));
+  // The countries you can click, by name (share links use the names)
+  App.countryList = countries.filter((f) => spaceCountries.has(f.id)).map((f) => ({iso: f.id, name: App.countryName(f.id, f.properties.name)}));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
   // ---------- Where each launch path ends ----------

@@ -64,6 +64,17 @@ body.intro .planet-tags { opacity: 0; pointer-events: none; }
   background: rgba(10, 16, 34, 0.88); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
 /* (no blurred-glass effect on the big panels: blurring the moving 3D view behind them every frame was a big cause of lag) */
 .crumbs { font-size: 13px; color: var(--muted); min-height: 20px; }
+/* "Copy link" (links.js): copies a link that opens the site on what the panel shows */
+.share-btn { float: right; margin: 0 6px 0 0; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.06); color: #cfd8ea; font-family: inherit; font-size: 12px; line-height: 1.4; cursor: pointer; }
+.share-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tl-h) + 40px); transform: translate(-50%, 12px); z-index: 30;
+  background: rgba(10,16,34,.97); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; color: #fff; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 24px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast input { width: min(420px, 60vw); font: 13px/1.4 ui-monospace, monospace; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: #050913; color: #cfd8ea; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 .crumbs button { background: none; border: 0; padding: 0; color: var(--accent); }
 .crumbs span { margin: 0 6px; }
 .panel-title { margin: 2px 0 2px; font-size: 22px; line-height: 1.2; }
@@ -197,6 +208,7 @@ body.intro .reopen { display: none; }
 .panel.has-card > :not(.card):not(.fold) { display: none !important; }
 .card { font-size: 14px; line-height: 1.5; }
 .card-top { display: flex; justify-content: space-between; gap: 8px; margin: 0 34px 8px 0; }
+.card-top-right { display: flex; gap: 14px; }
 .card-link { background: none; border: 0; padding: 0; color: #8fb8ff; font: inherit; cursor: pointer; text-align: left; }
 .card-link:hover { text-decoration: underline; color: #fff; }
 .card-top .card-link { font-size: 13px; }

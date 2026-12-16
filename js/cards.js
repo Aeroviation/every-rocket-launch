@@ -18,6 +18,7 @@
     loading = loading || Promise.all([script('data/details.js'), script('data/rocket-stories.js'), script('data/launch-stories.js')]);
     return loading;
   }
+  App.loadDetails = loadDetails;   // share links (links.js) need the launch tags
 
   // Every launch of each rocket, in date order
   const byRocket = new Map();
@@ -54,14 +55,17 @@
   }
   function back() { stack.pop(); stack.length ? show() : close(); }
   function close() {
+    const was = stack.length;
     stack.length = 0;
     card.hidden = true; card.replaceChildren();
     panel.classList.remove('has-card');
     panel.scrollTop = savedScroll;
+    if (was) App.emit('card', null);
   }
   App.openLaunch = (l) => open({type: 'launch', l});
   App.openRocket = (name) => open({type: 'rocket', name});
   App.closeCard = close;
+  App.openCard = () => stack[stack.length - 1] || null;   // the card on top, or null
 
   function show() {
     App.showPanel && App.showPanel();
@@ -70,13 +74,16 @@
     panel.scrollTop = 0;
     const entry = stack[stack.length - 1];
     const top = el('div', 'card-top');
-    top.append(link(stack.length > 1 ? '‹ Back' : '‹ Back to the panel', back), link('Close ✕', close));
+    const right = el('span', 'card-top-right');
+    right.append(link('Copy link', () => App.copyLink && App.copyLink(), 'Copy a link that opens this card'), link('Close ✕', close));
+    top.append(link(stack.length > 1 ? '‹ Back' : '‹ Back to the panel', back), right);
     card.replaceChildren(top, el('p', 'card-loading', 'Loading details…'));
     loadDetails().then(() => {
       if (stack[stack.length - 1] !== entry) return;   // another card was opened meanwhile
       const body = entry.type === 'launch' ? launchCard(entry.l) : rocketCard(entry.name);
       card.replaceChildren(top, ...body);
       card.querySelector('h2').focus({preventScroll: true});
+      App.emit('card', entry);
     }, () => card.replaceChildren(top, el('p', 'card-loading', 'Sorry, the details could not be loaded.')));
   }
 
