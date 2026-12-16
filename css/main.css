@@ -277,6 +277,26 @@ body.intro .reopen { display: none; }
 .sr-tip:hover { background: rgba(255,255,255,.14); }
 @media (pointer: coarse) { .search input { font-size: 16px; } }   /* phones zoom in on smaller text boxes */
 
+/* ---------- "What launched on your birthday?" (birthday.js) ---------- */
+.bday { position: fixed; top: 64px; right: 16px; z-index: 5; width: 330px; padding: 14px; display: grid; gap: 10px;
+  background: rgba(10,16,34,.97); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.bday[hidden], body.intro .bday { display: none; }
+.bday-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
+.bday-x { background: none; border: 0; padding: 2px 6px; color: var(--muted); font-size: 15px; cursor: pointer; }
+.bday-row { display: grid; grid-template-columns: 1.5fr .8fr 1.3fr; gap: 6px; }
+.bday select, .bday input { height: 38px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06);
+  color: var(--text); font: inherit; font-size: 14px; }
+.bday select option { background: #0a1022; color: var(--text); }
+.bday input::placeholder { color: var(--muted); }
+.bday-go { height: 38px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.bday-go:hover { filter: brightness(1.12); }
+.bday-err { margin: 0; color: #ff7b7d; font-size: 13px; }
+.bday-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+@media (pointer: coarse) { .bday select, .bday input { font-size: 16px; } }
+.sr-bday { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--text);
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.sr-bday:hover { background: rgba(143,184,255,.14); }
+
 /* ---------- Smaller screens (kept last so these rules win) ---------- */
 /* Tablets and phones held upright: the side panel becomes a sheet above the timeline.
    Closed, it shows the name and the three numbers; "Show details" opens the rest. */
@@ -326,6 +346,8 @@ body.intro .reopen { display: none; }
   .planet-count { display: none; }
   .intro-skip { right: 16px; bottom: 16px; }
   .toast { bottom: calc(var(--tl-h) + 24px); }
+  #bdayOpen { display: none; }   /* no room in the top bar: the birthday search is offered in the search bar instead */
+  .bday { top: 54px; left: 8px; right: 8px; width: auto; }
 }
 
 /* Phones turned sideways: very little height, so the panel stays on the right and everything is shorter */
@@ -353,6 +375,7 @@ body.intro .reopen { display: none; }
   .legend { display: none; }
   .planet-tag { padding: 2px 7px; font-size: 11px; }
   .planet-count { display: none; }
+  .bday { top: 46px; }
   .card-top { margin-right: 30px; }
   .card-top-right { gap: 10px; }
   .card-top .card-link { font-size: 12px; }

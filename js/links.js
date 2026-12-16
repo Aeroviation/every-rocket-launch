@@ -1,7 +1,7 @@
 // Share links. The part of the address after # says what is open, so a link can open the site
 // straight onto one launch, rocket, place or year:
 //   #launch-1969-059 (GCAT's launch tag)   #rocket-falcon-9   #year-1969
-//   #country-india   #site-baikonur   #org-spacex   #planet-mars
+//   #country-india   #site-baikonur   #org-spacex   #planet-mars   #birthday-07-16   #birthday-1969-07-16
 // Only letters, digits and dashes are used, because Claude's page viewer passes nothing else.
 // The address updates as you click around, and "Copy link" copies a link to the public site.
 (function () {
@@ -28,7 +28,7 @@
   }
   function current({forCopy} = {}) {
     const c = App.openCard && App.openCard();
-    if (c) return c.type === 'launch' ? launchName(c.l) : 'rocket-' + slug(c.name);
+    if (c) return c.type === 'launch' ? launchName(c.l) : c.type === 'rocket' ? 'rocket-' + slug(c.name) : c.link || '';
     const s = App.selected;
     if (s && s.type === 'country') return 'country-' + slug(s.name);
     if (s && s.type === 'site') return 'site-' + slug(s.name);
@@ -82,6 +82,9 @@
         App.selectOrg(orgs.get(key));
       } else if (kind === 'planet' && places.has(key)) {
         App.selectPlace(places.get(key));
+      } else if (kind === 'birthday') {
+        const day = App.birthdayFromLink(key);   // "07-16" or "1969-07-16" (birthday.js)
+        if (day) App.openBirthday(day);
       }
     } catch (e) {
       console.warn('Could not open link', name, e);
@@ -93,7 +96,7 @@
 
   // A link opens the site straight on that thing, so the opening animation is skipped (it can be replayed)
   const startName = location.hash.slice(1);
-  if (/^(year|launch|rocket|country|site|org|planet)-[a-z0-9-]+$/.test(startName)) App.skipIntro = true;
+  if (/^(year|launch|rocket|country|site|org|planet|birthday)-[a-z0-9-]+$/.test(startName)) App.skipIntro = true;
   const start = () => apply(startName);
   if (App.space) start(); else App.on('space-ready', start);   // planets need the 3D scene first
   addEventListener('hashchange', () => { const n = location.hash.slice(1); if (n !== written) apply(n); });

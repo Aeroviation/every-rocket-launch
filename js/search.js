@@ -111,10 +111,20 @@
     return s + item.weight;
   }
   const LIMITS = {Launch: 5, Rocket: 4};   // most of one kind shown at once (others: 3)
+  // A typed date ("jul 16", "16 july 1969", "1969-07-16") opens the birthday card for it (birthday.js)
+  function dateItem(query) {
+    const day = App.parseBirthday && App.parseBirthday(query);
+    if (!day) return null;
+    const n = App.birthdayCounts(day), md = App.birthdayName({m: day.m, d: day.d});
+    const sub = (day.y ? `${plural(n.onDate, 'launch', 'launches')} that day · ` : '') + `${plural(n.onDay, 'launch', 'launches')} on ${md} in all years`;
+    return {kind: 'Date', name: App.birthdayName(day), sub, go: () => App.openBirthday(day)};
+  }
   function find(query) {
     const q = norm(query), words = q.split(' '), qt = tight(q);
     if (!q) return {shown: [], moreLaunches: 0};
     const hits = [];
+    const date = dateItem(query);
+    if (date) hits.push([1000, date]);
     for (const item of items) { const s = score(item, q, words, qt); if (s >= 0) hits.push([s, item]); }
     hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length);
     const per = {}, shown = [];
@@ -163,6 +173,9 @@
     active = -1;
     if (!query.trim()) {
       shown = [];
+      const bday = el('button', 'sr-bday', '🎂 What launched on your birthday?'); bday.type = 'button'; bday.tabIndex = -1;
+      bday.addEventListener('click', () => { hide(); input.blur(); closeBar(); App.openBirthdayPicker(); });
+      const li = el('li'); li.append(bday); rows.push(li);
       const tips = el('li', 'sr-tips');
       tips.append(el('span', 'sr-sub', 'Try: '));
       SUGGEST.forEach((s) => {

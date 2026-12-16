@@ -45,7 +45,7 @@
   };
 
   // ---------- The card itself ----------
-  const stack = [];          // cards opened, newest last: {type: 'launch', l} or {type: 'rocket', name}
+  const stack = [];          // cards opened, newest last: {type: 'launch', l}, {type: 'rocket', name} or another type (see App.cardTypes)
   let savedScroll = 0;
 
   function open(entry) {
@@ -64,6 +64,10 @@
   }
   App.openLaunch = (l) => open({type: 'launch', l});
   App.openRocket = (name) => open({type: 'rocket', name});
+  // Other kinds of card (like the birthday card in birthday.js) add a maker here: entry -> list of page parts.
+  // Their entry also carries its share link name, `link`.
+  App.cardTypes = {};
+  App.openCardOf = open;
   App.closeCard = close;
   App.openCard = () => stack[stack.length - 1] || null;   // the card on top, or null
 
@@ -82,7 +86,7 @@
     card.replaceChildren(top, el('p', 'card-loading', 'Loading details…'));
     loadDetails().then(() => {
       if (stack[stack.length - 1] !== entry) return;   // another card was opened meanwhile
-      const body = entry.type === 'launch' ? launchCard(entry.l) : rocketCard(entry.name);
+      const body = entry.type === 'launch' ? launchCard(entry.l) : entry.type === 'rocket' ? rocketCard(entry.name) : App.cardTypes[entry.type](entry);
       card.replaceChildren(top, ...body);
       card.querySelector('h2').focus({preventScroll: true});
       App.emit('card', entry);
@@ -298,6 +302,7 @@
     return li;
   }
   App.launchRow = launchRow;
+  App.launchList = launchList;
 
   // Picking something else on the globe (a country, a site, a planet) closes the card
   App.on('change', (patch) => { if ('selected' in patch && stack.length) close(); });
