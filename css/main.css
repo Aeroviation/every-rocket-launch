@@ -248,6 +248,35 @@ body.intro .reopen { display: none; }
 .card-missions { max-height: 360px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
 .panel.has-card { background: rgba(10, 16, 34, 0.97); }   /* easier to read long text over the moving globe */
 
+/* ---------- Search box in the top bar (search.js) ---------- */
+.nav { z-index: 4; }   /* above the side panel, so the results can hang over it */
+.brand, .nav-right { flex: none; }   /* the search box gives way first when the top bar gets narrow */
+.search { position: relative; flex: 0 1 360px; margin: 0 auto; display: flex; align-items: center; height: 40px; padding: 0 14px 0 38px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(8px); }
+.search:focus-within { border-color: rgba(143,184,255,.55); background: rgba(10,16,34,.88); }
+.search-icon { position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); pointer-events: none;
+  fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.search input { flex: 1; width: 100%; height: 100%; padding: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; font-size: 14px; }
+.search input::placeholder { color: var(--muted); }
+.search-close, .search-open { display: none; }
+.search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 340px; margin: 0; padding: 6px; list-style: none;
+  max-height: min(440px, 70vh); overflow-y: auto; background: rgba(10,16,34,.97); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.sr-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.sr-row.is-active { background: rgba(143,184,255,.14); }
+.sr-text { flex: 1; display: flex; flex-direction: column; }
+.sr-name, .sr-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-name { font-size: 14px; }
+.sr-name mark { background: none; color: #8fb8ff; font-weight: 650; }
+.sr-sub { font-size: 12px; color: var(--muted); }
+.sr-sub .ok { color: #3ddc84; } .sr-sub .bad { color: var(--fail); }
+.sr-kind { flex: none; font-size: 11px; color: var(--muted); white-space: nowrap; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.sr-note { padding: 8px 10px 4px; font-size: 12px; color: var(--muted); }
+.sr-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; }
+.sr-tip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.sr-tip:hover { background: rgba(255,255,255,.14); }
+@media (pointer: coarse) { .search input { font-size: 16px; } }   /* phones zoom in on smaller text boxes */
+
 /* ---------- Smaller screens (kept last so these rules win) ---------- */
 /* Tablets and phones held upright: the side panel becomes a sheet above the timeline.
    Closed, it shows the name and the three numbers; "Show details" opens the rest. */
@@ -328,4 +357,14 @@ body.intro .reopen { display: none; }
   .card-top-right { gap: 10px; }
   .card-top .card-link { font-size: 12px; }
   .wide-only { display: none; }
+}
+
+/* Phones (upright or sideways): the search box is a magnifier button that opens a search bar across the top */
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  .search { display: none; }
+  .search.is-open { display: flex; position: fixed; top: 8px; left: 8px; right: 8px; z-index: 2; margin: 0; height: 44px; padding-right: 4px; background: rgba(10,16,34,.97); }
+  body.searching .brand, body.searching .nav-right { visibility: hidden; }
+  .search.is-open .search-close { display: block; flex: none; padding: 8px 10px; background: none; border: 0; color: var(--muted); font-size: 15px; }
+  .search-open { display: grid; }
+  .search-results { min-width: 0; max-height: calc(100vh - 70px); }
 }

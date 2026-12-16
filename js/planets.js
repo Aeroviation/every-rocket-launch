@@ -329,7 +329,7 @@
       boxes = BOX_IDS.map((id) => document.getElementById(id)).filter((b) => b && !b.classList.contains('is-closed'))
         .flatMap((b) => (b.id === 'readout' ? [...b.querySelectorAll('.year-row > *, .chapter')] : [b]))   // the year, its button and the chapter text, not the empty space beside them
         .map((b) => b.getBoundingClientRect());
-      document.querySelectorAll('.nav-right, .brand').forEach((n) => boxes.push(n.getBoundingClientRect()));
+      document.querySelectorAll('.nav-right, .brand, .search').forEach((n) => boxes.push(n.getBoundingClientRect()));
     }
     let size = tagSize.get(tag);
     if ((!size || boxesAge === 0) && tag.offsetWidth) tagSize.set(tag, size = [tag.offsetWidth, tag.offsetHeight]);   // measured now and then, not every frame
