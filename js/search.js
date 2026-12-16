@@ -60,6 +60,11 @@
     for (const p of App.PLACES) {
       add('Planet', p.name, plural(count({type: 'place', key: p.key}), 'mission', 'missions'), () => { App.closeCard(); App.selectPlace(p.key); }, 7);
     }
+    // The space race tour (tour.js): found by "story", "tour", "film", "space race"...
+    if (App.playTour) {
+      const story = add('Story', 'The Space Race and beyond', 'A two-minute film on the globe, from Sputnik to today', () => { App.closeCard(); App.playTour(); }, 15);
+      story.alias = norm('space race story tour film movie video watch history');
+    }
     // Launches
     // (not by rocket: searching a rocket opens its card, which lists its launches)
     launchItems = App.launches.map((l) => {
@@ -176,6 +181,11 @@
       const bday = el('button', 'sr-bday', '🎂 What launched on your birthday?'); bday.type = 'button'; bday.tabIndex = -1;
       bday.addEventListener('click', () => { hide(); input.blur(); closeBar(); App.openBirthdayPicker(); });
       const li = el('li'); li.append(bday); rows.push(li);
+      if (App.playTour) {
+        const film = el('button', 'sr-bday', '🎬 Watch the story of spaceflight (2 min)'); film.type = 'button'; film.tabIndex = -1;
+        film.addEventListener('click', () => { hide(); input.blur(); closeBar(); App.playTour(); });
+        const li2 = el('li'); li2.append(film); rows.push(li2);
+      }
       const tips = el('li', 'sr-tips');
       tips.append(el('span', 'sr-sub', 'Try: '));
       SUGGEST.forEach((s) => {

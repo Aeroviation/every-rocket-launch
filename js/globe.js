@@ -79,6 +79,7 @@
     .ringMaxRadius(2.2).ringPropagationSpeed(2.5).ringRepeatPeriod(App.reduceMotion ? 0 : 900);
 
   const homeAlt = () => (el.clientWidth < 600 ? 4.6 : 3.5);   // camera height above Earth, in Earth radii
+  App.homeDistance = () => world.getGlobeRadius() * (1 + homeAlt());   // the same, from Earth's center (tour.js flies back to it)
   world.pointOfView({lat: 25, lng: 30, altitude: homeAlt()});
   const controls = world.controls();
   controls.autoRotate = !App.reduceMotion; controls.autoRotateSpeed = 0.35;
@@ -109,7 +110,7 @@
   function measureLift() {
     const body = document.body, panel = document.getElementById('panel'), tl = document.getElementById('timelineBox');
     shiftGoal = {x: 0, y: 0};
-    if (body.classList.contains('intro') || !panel || !(sheetLayout() || sidewaysLayout())) { glide(); return; }
+    if (body.classList.contains('intro') || body.classList.contains('touring') || !panel || !(sheetLayout() || sidewaysLayout())) { glide(); return; }
     const panelShown = !panel.classList.contains('is-closed');
     let bottom = innerHeight, right = innerWidth;
     if (!tl.classList.contains('is-closed')) bottom = spot(tl).top;

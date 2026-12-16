@@ -76,6 +76,8 @@
       <div class="chapter-name" id="chapterName"></div>
       <p class="chapter-text" id="chapterText"></p>
     </div>
+    <!-- The space race tour (tour.js) -->
+    <button class="story-btn" type="button" data-tour hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the story <span class="story-len">2 min</span></button>
     <!-- Countdown to the next launch (countdown.js); aria-live off so the ticking clock isn't read out every second -->
     <button class="next" id="nextLaunch" type="button" aria-live="off" hidden>
       <span class="next-kicker">Next launch <span class="next-src" id="nextSrc"></span></span>
@@ -131,6 +133,26 @@
   <button class="reopen reopen-right" data-unfold="panel" hidden aria-label="Show the side panel" title="Show the side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="reopen reopen-down" data-unfold="timelineBox" hidden aria-label="Show the timeline" title="Show the timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 
+  <!-- The space race tour (tour.js): black cinema bars, titles, a year counter and its own small controls -->
+  <div class="tour" id="tour" hidden>
+    <div class="tour-shade"></div>
+    <div class="tour-bar tour-bar-top"></div>
+    <div class="tour-bar tour-bar-bottom"></div>
+    <div class="tour-count" id="tourCount" aria-hidden="true"><b id="tourYear"></b><span id="tourN"></span></div>
+    <div class="tour-cap" id="tourCap" aria-live="polite">
+      <div class="tour-date" id="tourDate"></div>
+      <h2 class="tour-title" id="tourTitle"></h2>
+      <p class="tour-text" id="tourText"></p>
+    </div>
+    <div class="tour-controls" role="group" aria-label="Story controls">
+      <button class="tour-btn" id="tourPrev" type="button" aria-label="Previous scene" title="Previous scene (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14l-10-7z"/></svg></button>
+      <button class="tour-btn tour-btn-big" id="tourPause" type="button" aria-label="Pause the tour" title="Pause (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tourPauseIcon" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button class="tour-btn" id="tourNext" type="button" aria-label="Next scene" title="Next scene (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5v14l10-7z"/></svg></button>
+      <div class="tour-dots" id="tourDots"></div>
+      <button class="tour-exit" id="tourExit" type="button" title="End the story (Esc)">✕<span class="wide-only"> End story</span></button>
+    </div>
+  </div>
+
   <script src="lib/d3.min.js"></script>
   <script src="lib/topojson-client.min.js"></script>
   <script src="lib/globe.gl.min.js"></script>
@@ -154,5 +176,6 @@
   <script src="js/perf.js"></script>
   <script src="js/jet-model.js"></script>
   <script src="js/intro.js"></script>
+  <script src="js/tour.js"></script>   <!-- after intro.js: both draw in the same "just before each frame" step -->
 </body>
 </html>

@@ -15,6 +15,7 @@ An interactive 3D globe of every orbital rocket launch since Sputnik in 1957, ab
 - Search for any launch, rocket, country, launch site, company, planet or year from the top bar (press / to jump there). Launches can also be found by what they carried, like "Hubble".
 - See what launched on your birthday, and on the day you were born.
 - A live countdown to the next launch, with the next few after it.
+- Watch the story: a two-minute film on the globe, from Sputnik to today's boom, with the camera flying to the launch pads, out to the Moon and past Jupiter.
 - Works on phones and tablets too, held upright or sideways.
 
 ## How it's built

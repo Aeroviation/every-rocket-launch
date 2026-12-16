@@ -73,6 +73,7 @@
   }
 
   let T, holder, earth, planets = {}, paths = [];
+  const pins = {};   // planet key -> orbit angle to hold it at (instead of moving along its orbit); used by the tour
   // When two name tags would overlap, the one earlier here shows (places with more missions first)
   const TAG_ORDER = ['moon', 'mars', 'venus', 'sun', 'small', 'jupiter', 'saturn', 'mercury', 'uranus', 'neptune', 'pluto'];
   function build() {
@@ -113,7 +114,7 @@
     update();
     requestAnimationFrame(animate);
     // Shared with the opening animation (intro.js), which flies a jet through this scene
-    App.space = {T, R, planets, where, orbitMs};
+    App.space = {T, R, planets, where, orbitMs, pins};
     App.emit('space-ready');
   }
 
@@ -159,6 +160,7 @@
     if (saved) { controls.minDistance = saved.min; controls.maxDistance = saved.max; controls.zoomToCursor = saved.toCursor; saved = null; }
   }
   App.cameraLocked = () => !!lock;
+  App.releaseCamera = () => letGo(false);   // stop following a planet at once, without flying home (the tour takes over)
   // globe.gl points the controls back at Earth's center every time you drag or scroll. While a planet is picked
   // that made scrolling jump back to Earth and glitch, so the "point at Earth" step is ignored then.
   function pinTarget() {
@@ -344,12 +346,14 @@
   function animate(now) {
     const dt = now - lastFrame; lastFrame = now;
     // Each planet moves along its orbit around Earth; its name tag and mission paths follow
+    for (const k in planets) {
+      const P = planets[k];
+      if (k in pins) P.L.orbit = pins[k];   // held in place (the tour does this)
+      else if (!App.reduceMotion) P.L.orbit = (P.L.orbit || 0) + 2 * Math.PI * dt / orbitMs(k);
+      else continue;
+      P.pos = where(P.L); P.group.position.set(P.pos.x, P.pos.y, P.pos.z);
+    }
     if (!App.reduceMotion) {
-      for (const k in planets) {
-        const P = planets[k];
-        P.L.orbit = (P.L.orbit || 0) + 2 * Math.PI * dt / orbitMs(k);
-        P.pos = where(P.L); P.group.position.set(P.pos.x, P.pos.y, P.pos.z);
-      }
       for (const p of paths) {
         p.pts = pathPoints(p.l, p.stops);
         fillDots(p.line.geometry.attributes.position.array, p.pts, p.end);

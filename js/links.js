@@ -2,6 +2,7 @@
 // straight onto one launch, rocket, place or year:
 //   #launch-1969-059 (GCAT's launch tag)   #rocket-falcon-9   #year-1969
 //   #country-india   #site-baikonur   #org-spacex   #planet-mars   #birthday-07-16   #birthday-1969-07-16   #next-launches
+//   #tour-space-race (plays the space race film)
 // Only letters, digits and dashes are used, because Claude's page viewer passes nothing else.
 // The address updates as you click around, and "Copy link" copies a link to the public site.
 (function () {
@@ -84,6 +85,8 @@
         App.selectPlace(places.get(key));
       } else if (kind === 'next' && key === 'launches') {
         App.openUpcoming();
+      } else if (kind === 'tour' && key === 'space-race' && App.playTour) {
+        setTimeout(() => App.playTour(), 700);   // a moment for Earth's pictures to finish loading
       } else if (kind === 'birthday') {
         const day = App.birthdayFromLink(key);   // "07-16" or "1969-07-16" (birthday.js)
         if (day) App.openBirthday(day);
@@ -98,7 +101,7 @@
 
   // A link opens the site straight on that thing, so the opening animation is skipped (it can be replayed)
   const startName = location.hash.slice(1);
-  if (/^(year|launch|rocket|country|site|org|planet|birthday|next)-[a-z0-9-]+$/.test(startName)) App.skipIntro = true;
+  if (/^(year|launch|rocket|country|site|org|planet|birthday|next|tour)-[a-z0-9-]+$/.test(startName)) App.skipIntro = true;
   const start = () => apply(startName);
   if (App.space) start(); else App.on('space-ready', start);   // planets need the 3D scene first
   addEventListener('hashchange', () => { const n = location.hash.slice(1); if (n !== written) apply(n); });
