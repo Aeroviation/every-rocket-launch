@@ -1,5 +1,5 @@
 // The space background, drawn on a canvas behind the globe:
-// a faint Milky Way band with colored nebula clouds (painted once), thousands of small stars,
+// a faint Milky Way glow with colored nebula clouds (painted once, stays put), thousands of small stars that move with the globe,
 // brighter stars that twinkle and glow, and now and then a shooting star.
 (function () {
   const cv = document.getElementById('stars'), cx = cv.getContext('2d');
@@ -44,7 +44,7 @@
       bx.fillStyle = g; bx.fillRect(0, 0, W, H);
     }
 
-    // The Milky Way: a tilted band of soft light and very many faint stars
+    // The Milky Way: a tilted band of soft light with dusty patches
     bx.save();
     bx.translate(W / 2, H / 2); bx.rotate(-0.42);
     const band = bx.createLinearGradient(0, -H * 0.35, 0, H * 0.35);
@@ -57,12 +57,7 @@
       g.addColorStop(0, dark ? 'rgba(0,0,0,0.3)' : 'rgba(210,200,240,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       bx.fillStyle = g; bx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    const bandStars = Math.round(W * H / 220);
-    for (let i = 0; i < bandStars; i++) {
-      const y = (rnd() + rnd() + rnd() - 1.5) * H * 0.22; // bunched toward the middle of the band
-      bx.fillStyle = `rgba(${COLORS[i % 5]},${0.15 + rnd() * 0.45})`;
-      bx.fillRect((rnd() - 0.5) * W * 2, y, 1, 1);
-    }
+    // (No star dots on this layer: it stays put, so stars painted here looked stuck behind Earth while the others moved)
     bx.restore();
 
     // Lots of tiny stars everywhere: mostly pin-pricks, a few a little bigger
