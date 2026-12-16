@@ -154,7 +154,11 @@
     }
     if (d.cause[i]) out.push(para(d.cause[i]));
     if (d.note[i]) out.push(para(d.note[i]));
-    if (!l.ok && !d.cause[i] && !d.note[i]) out.push(para('The catalog does not say why.'));
+    if (!l.ok && !d.cause[i] && !d.note[i]) {
+      // Recent failures often have no reason in the catalog yet: it is added once the cause is known
+      const recent = App.launches[App.launches.length - 1].when - l.when < 0.25;
+      out.push(para(recent ? 'The catalog does not say why yet. A reason is usually added once the cause is known.' : 'The catalog does not say why.'));
+    }
     if (d.raw[i]) out.push(el('p', 'card-raw', `Catalog note, word for word: "${d.raw[i]}"`));
 
     // Facts worked out from the launch list

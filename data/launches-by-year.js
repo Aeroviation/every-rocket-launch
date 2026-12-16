@@ -1,6 +1,6 @@
 window.LAUNCH_DATA = {
- "source": "GCAT (Jonathan McDowell), via github.com/Tristan-Hotham/rocket-launches",
- "lastLaunchDate": "2026 Oct 27",
+ "source": "GCAT (Jonathan McDowell), planet4589.org/space/gcat",
+ "lastLaunchDate": "2026 Dec 14",
  "groups": [
   "ussr_russia",
   "nasa",
@@ -1051,18 +1051,18 @@ window.LAUNCH_DATA = {
   },
   {
    "year": 2026,
-   "ussr_russia": 13,
+   "ussr_russia": 18,
    "nasa": 1,
    "us_mil": 0,
-   "spacex": 123,
-   "china": 64,
-   "europe": 6,
+   "spacex": 137,
+   "china": 79,
+   "europe": 7,
    "japan": 3,
-   "india": 2,
-   "companies": 41,
+   "india": 3,
+   "companies": 47,
    "others": 1,
-   "total": 254,
-   "failures": 7
+   "total": 296,
+   "failures": 8
   }
  ]
 };
