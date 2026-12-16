@@ -327,7 +327,7 @@
     if (++boxesAge > 30) {
       boxesAge = 0;
       boxes = BOX_IDS.map((id) => document.getElementById(id)).filter((b) => b && !b.classList.contains('is-closed'))
-        .flatMap((b) => (b.id === 'readout' ? [...b.querySelectorAll('.year-row > *, .chapter')] : [b]))   // the year, its button and the chapter text, not the empty space beside them
+        .flatMap((b) => (b.id === 'readout' ? [...b.querySelectorAll('.year-row > *, .chapter, .next')] : [b]))   // the year, its button and the chapter text, not the empty space beside them
         .map((b) => b.getBoundingClientRect());
       document.querySelectorAll('.nav-right, .brand, .search').forEach((n) => boxes.push(n.getBoundingClientRect()));
     }

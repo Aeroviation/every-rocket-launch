@@ -14,6 +14,7 @@ An interactive 3D globe of every orbital rocket launch since Sputnik in 1957, ab
 - Share what you found: the address always matches what's open (for example [#launch-1969-059](https://aeroviation.github.io/every-rocket-launch/#launch-1969-059) is Apollo 11), and "Copy link" copies it.
 - Search for any launch, rocket, country, launch site, company, planet or year from the top bar (press / to jump there). Launches can also be found by what they carried, like "Hubble".
 - See what launched on your birthday, and on the day you were born.
+- A live countdown to the next launch, with the next few after it.
 - Works on phones and tablets too, held upright or sideways.
 
 ## How it's built
@@ -28,6 +29,7 @@ Built by Aeroviation, working with AI coding assistants (mainly Claude by Anthro
 ## Data and credits
 
 - Launch data: [GCAT](https://planet4589.org/space/gcat/) by Jonathan McDowell (CC BY 4.0).
+- Upcoming launches: [Launch Library 2](https://thespacedevs.com/llapi) by The Space Devs.
 - Earth, planet and city-light images: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), based on NASA images.
 - Country borders: Natural Earth, through [world-atlas](https://github.com/topojson/world-atlas) (license in `data/world-atlas-LICENSE.txt`).
 - Libraries: D3, globe.gl and topojson-client, with their licenses in `lib/`.

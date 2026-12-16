@@ -76,6 +76,13 @@
       <div class="chapter-name" id="chapterName"></div>
       <p class="chapter-text" id="chapterText"></p>
     </div>
+    <!-- Countdown to the next launch (countdown.js); aria-live off so the ticking clock isn't read out every second -->
+    <button class="next" id="nextLaunch" type="button" aria-live="off" hidden>
+      <span class="next-kicker">Next launch <span class="next-src" id="nextSrc"></span></span>
+      <span class="next-clock" id="nextClock"></span>
+      <span class="next-name" id="nextName"></span>
+      <span class="next-where" id="nextWhere"></span>
+    </button>
   </section>
 
   <aside class="panel" id="panel" aria-label="Details">
@@ -100,7 +107,7 @@
     <p class="panel-hint" id="panelHint">Click a country, a launch site (white dot) or a planet to see its launches. Click any launch, line on the globe or rocket name to read what it was and how it went.</p>
     <section class="card" id="card" hidden aria-live="polite"></section>
     <button class="more" id="more" aria-expanded="false">Show details</button>
-    <p class="credit"><span id="creditData">Data: GCAT by Jonathan McDowell.</span> Orbital launch attempts only (suborbital tests are not included). Earth, planet and city-light images: Solar System Scope (CC BY 4.0), based on NASA images. Borders: Natural Earth. Launch paths show roughly the direction each rocket flew, not real tracking data.</p>
+    <p class="credit"><span id="creditData">Data: GCAT by Jonathan McDowell.</span> Orbital launch attempts only (suborbital tests are not included). Upcoming launches: Launch Library 2 by The Space Devs. Earth, planet and city-light images: Solar System Scope (CC BY 4.0), based on NASA images. Borders: Natural Earth. Launch paths show roughly the direction each rocket flew, not real tracking data.</p>
   </aside>
 
   <footer class="timeline" id="timelineBox" aria-label="Timeline">
@@ -130,6 +137,7 @@
   <script src="data/countries.js"></script>
   <script src="data/launches.js"></script>
   <script src="data/launches-by-year.js"></script>
+  <script src="data/upcoming.js"></script>
   <script src="js/state.js"></script>
   <script src="js/stars.js"></script>
   <script src="js/globe.js"></script>
@@ -140,6 +148,7 @@
   <script src="js/panel.js"></script>
   <script src="js/main.js"></script>
   <script src="js/birthday.js"></script>
+  <script src="js/countdown.js"></script>
   <script src="js/links.js"></script>
   <script src="js/search.js"></script>
   <script src="js/perf.js"></script>

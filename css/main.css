@@ -297,6 +297,31 @@ body.intro .reopen { display: none; }
   font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .sr-bday:hover { background: rgba(143,184,255,.14); }
 
+/* ---------- Countdown to the next launch (countdown.js) ---------- */
+.next { pointer-events: auto; display: grid; gap: 1px; width: 100%; max-width: 300px; margin-top: 14px; padding: 9px 12px; text-align: left; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font: inherit; backdrop-filter: blur(8px); }
+.next:hover { background: rgba(40,50,80,.75); }
+.next[hidden] { display: none; }
+.next-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+.next-src { margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.next-src.is-live { color: #3ddc84; }
+.next-src.is-live::before { content: '● '; }
+.next-clock { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
+.next-name, .next-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next-name { font-size: 13px; }
+.next-where { font-size: 12px; color: var(--muted); }
+.up-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.up-item { padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.up-when { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.up-clock { font-weight: 650; font-variant-numeric: tabular-nums; }
+.up-status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.up-status.s-Go { color: #3ddc84; }
+.up-status.s-Hold { color: #ffb347; }
+.up-name { display: block; margin-top: 2px; }
+.up-sub { font-size: 12px; color: var(--muted); }
+.up-desc { margin: 4px 0 0; font-size: 13px; color: #d6dcea; }
+.up-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 13px; }
+
 /* ---------- Smaller screens (kept last so these rules win) ---------- */
 /* Tablets and phones held upright: the side panel becomes a sheet above the timeline.
    Closed, it shows the name and the three numbers; "Show details" opens the rest. */
@@ -347,6 +372,12 @@ body.intro .reopen { display: none; }
   .intro-skip { right: 16px; bottom: 16px; }
   .toast { bottom: calc(var(--tl-h) + 24px); }
   #bdayOpen { display: none; }   /* no room in the top bar: the birthday search is offered in the search bar instead */
+  .next { position: absolute; top: 0; right: 0; width: auto; max-width: 58%; margin: 0; padding: 5px 10px; border-radius: 10px; }
+  .next-clock { font-size: 15px; }
+  .next-name { font-size: 12px; }
+  .next-where { display: none; }
+  .next-src { font-size: 0; margin-left: 4px; }   /* only the green "live" dot, no words */
+  .next-src.is-live::before { font-size: 11px; }
   .bday { top: 54px; left: 8px; right: 8px; width: auto; }
 }
 
@@ -376,6 +407,9 @@ body.intro .reopen { display: none; }
   .planet-tag { padding: 2px 7px; font-size: 11px; }
   .planet-count { display: none; }
   .bday { top: 46px; }
+  .next { position: absolute; top: 2px; left: 150px; width: auto; max-width: 260px; margin: 0; padding: 4px 10px; display: flex; align-items: baseline; gap: 8px; border-radius: 10px; }
+  .next-clock { font-size: 14px; }
+  .next-name, .next-where, .next-src { display: none; }
   .card-top { margin-right: 30px; }
   .card-top-right { gap: 10px; }
   .card-top .card-link { font-size: 12px; }
