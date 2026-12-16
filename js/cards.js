@@ -76,7 +76,9 @@
     const top = el('div', 'card-top');
     const right = el('span', 'card-top-right');
     right.append(link('Copy link', () => App.copyLink && App.copyLink(), 'Copy a link that opens this card'), link('Close ✕', close));
-    top.append(link(stack.length > 1 ? '‹ Back' : '‹ Back to the panel', back), right);
+    const backBtn = link('‹ Back', back);
+    if (stack.length === 1) backBtn.append(el('span', 'wide-only', ' to the panel'));   // the short form fits small screens
+    top.append(backBtn, right);
     card.replaceChildren(top, el('p', 'card-loading', 'Loading details…'));
     loadDetails().then(() => {
       if (stack[stack.length - 1] !== entry) return;   // another card was opened meanwhile

@@ -99,6 +99,14 @@
   readout(); setIcon();
   $('play').classList.add('pulse');
 
+  // How fresh the data is: "1957 to Dec 14, 2026" under the site's name, and in the credit
+  const [ly, lm, ld] = String(window.LAUNCH_DATA.lastLaunchDate || '').split(/\s+/);
+  if (ly && lm && ld) {
+    const last = `${lm} ${Number(ld)}, ${ly}`;
+    $('dataDate').textContent = `1957 to ${last}`;
+    $('creditData').textContent = `Data: GCAT by Jonathan McDowell, launches up to ${last}.`;
+  }
+
   // The opening animation (and the panels sliding in after it) is in intro.js
 
   // Open/close arrows: the arrow slides its box off the screen (year left, side panel right,

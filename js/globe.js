@@ -90,7 +90,63 @@
   el.addEventListener('pointerup', resumeLater);
   App.resumeSpin = resumeLater;   // planets.js uses it after you circle the view by scrolling sideways
 
-  function resize() { world.width(el.clientWidth).height(el.clientHeight); }
+  function resize() { world.width(el.clientWidth).height(el.clientHeight); measureLift(); }
+
+  // ---------- Phones and tablets: keep Earth in the open space the panels leave ----------
+  // Held upright, the side panel and the timeline sit at the bottom of the screen, so the picture is slid up;
+  // turned sideways, the panel takes the right side, so the picture is slid left. The slide is the camera's
+  // "view offset": Earth ends up centered in the space that's left, and glides there.
+  let shift = {x: 0, y: 0}, shiftGoal = {x: 0, y: 0}, sheetTop = null, gliding = false;
+  const sheetLayout = () => innerWidth <= 820 && innerHeight > 500;   // same tests as the CSS
+  const sidewaysLayout = () => innerHeight <= 500 && innerWidth > innerHeight;
+  // Where a box will sit once it stops sliding (the boxes slide in after the intro; this ignores the slide,
+  // so Earth can start moving at the same time)
+  function spot(box) {
+    let left = 0, top = 0;
+    for (let e = box; e; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
+    return {left, top, right: left + box.offsetWidth, bottom: top + box.offsetHeight};
+  }
+  function measureLift() {
+    const body = document.body, panel = document.getElementById('panel'), tl = document.getElementById('timelineBox');
+    shiftGoal = {x: 0, y: 0};
+    if (body.classList.contains('intro') || !panel || !(sheetLayout() || sidewaysLayout())) { glide(); return; }
+    const panelShown = !panel.classList.contains('is-closed');
+    let bottom = innerHeight, right = innerWidth;
+    if (!tl.classList.contains('is-closed')) bottom = spot(tl).top;
+    const top = spot(document.querySelector(sheetLayout() ? '.year-row' : '.nav')).bottom;
+    if (sheetLayout()) {
+      // The panel's top edge while it's folded small (opening it to read more doesn't move Earth)
+      if (!panel.classList.contains('open') && panelShown) sheetTop = spot(panel).top;
+      if (panelShown && sheetTop != null) bottom = Math.min(bottom, sheetTop);
+    } else if (panelShown) {
+      right = spot(panel).left;
+    }
+    shiftGoal = {x: Math.max(0, Math.round(innerWidth / 2 - right / 2)), y: Math.max(0, Math.round(innerHeight / 2 - (top + bottom) / 2))};
+    glide();
+  }
+  function glide() {
+    if (gliding) return;
+    gliding = true;
+    requestAnimationFrame(function step() {
+      const cam = world.camera(), w = el.clientWidth, h = el.clientHeight;
+      for (const k of ['x', 'y']) {
+        shift[k] = App.reduceMotion ? shiftGoal[k] : shift[k] + (shiftGoal[k] - shift[k]) * 0.12;
+        if (Math.abs(shiftGoal[k] - shift[k]) < 0.5) shift[k] = shiftGoal[k];
+      }
+      if (shift.x > 0.5 || shift.y > 0.5) cam.setViewOffset(w, h, shift.x, shift.y, w, h); else cam.clearViewOffset();
+      if (shift.x !== shiftGoal.x || shift.y !== shiftGoal.y) requestAnimationFrame(step); else gliding = false;
+    });
+  }
+  App.measureLift = measureLift;
+  let measureQueued = false;
+  const remeasure = () => { if (!measureQueued) { measureQueued = true; requestAnimationFrame(() => { measureQueued = false; measureLift(); }); } };
+  addEventListener('DOMContentLoaded', () => {
+    const watch = ['panel', 'timelineBox'].map((id) => document.getElementById(id));
+    const ro = new ResizeObserver(remeasure); watch.forEach((b) => ro.observe(b));
+    const mo = new MutationObserver(remeasure);
+    [document.body, ...watch].forEach((b) => mo.observe(b, {attributes: true, attributeFilter: ['class']}));
+    watch.forEach((b) => b.addEventListener('transitionend', remeasure));
+  });
   resize(); addEventListener('resize', resize);
 
   // ---------- Country selection ----------

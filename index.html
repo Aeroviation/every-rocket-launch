@@ -5,18 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Every rocket launch, 1957 to now</title>
   <meta name="claude:search" content="An interactive 3D globe of every orbital rocket launch since 1957. Dotted launch paths streak out of 46 launch sites year by year, colored by who launched them, with a timeline chart along the bottom that doubles as the play button and year slider. Click a country to fly to it and see its launch history in a side panel. Dark space theme with a starfield.">
+  <meta name="description" content="An interactive 3D globe of every orbital rocket launch since Sputnik in 1957: about 7,500 launches by NASA, SpaceX, the Soviet and Russian programs, China, Europe, Japan, India and more. Play the years, click any launch to read what it carried and why it failed or worked.">
+  <!-- Link previews (LinkedIn, Reddit, messages) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Every Rocket Launch, 1957 to now">
+  <meta property="og:description" content="An interactive 3D globe of every orbital rocket launch since Sputnik. Play the years, click any launch to read what it carried and why it failed or worked.">
+  <meta property="og:url" content="https://aeroviation.github.io/every-rocket-launch/">
+  <meta property="og:image" content="https://aeroviation.github.io/every-rocket-launch/img/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="css/main.css">
+  <script src="js/boot.js"></script>
 </head>
 <body class="intro">
+  <!-- Loading screen (boot.js): shown until the 3D scene is ready, or with a message if it can't start -->
+  <div class="loader" id="loader" role="status">
+    <div class="loader-title">Every Rocket Launch</div>
+    <div class="loader-sub">Every orbital rocket launch since 1957, on a 3D globe</div>
+    <div class="loader-track"><div class="loader-bar" id="loaderBar"></div></div>
+    <p class="loader-text" id="loaderText">Loading…</p>
+    <noscript><p class="loader-text">This site needs JavaScript turned on to draw the globe.</p></noscript>
+  </div>
   <canvas id="stars" aria-hidden="true"></canvas>
   <div id="globe" aria-label="3D globe of rocket launches. Drag to spin, scroll to zoom, click a country."></div>
 
   <nav class="nav">
-    <a class="brand" href="#">Every Rocket Launch</a>
-    <div class="tabs">
-      <a class="tab is-on" href="#" aria-current="page">Globe</a>
-      <span class="tab is-soon" title="Coming in a later step">Charts</span>
-      <button class="tab replay" id="replayIntro" title="Play the opening animation again">Replay intro</button>
+    <a class="brand" href="#"><span>Every Rocket Launch</span><small id="dataDate">1957 to now</small></a>
+    <div class="nav-right">
+      <div class="tabs">
+        <a class="tab is-on" href="#" aria-current="page">Globe</a>
+        <span class="tab is-soon" title="Coming soon">Charts</span>
+      </div>
+      <button class="icon-btn" id="replayIntro" title="Replay the opening animation" aria-label="Replay the opening animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 9l5 3-5 3z" class="fill"/></svg>
+      </button>
     </div>
   </nav>
 
@@ -35,9 +58,9 @@
     <h2 class="panel-title" id="panelTitle">The whole world</h2>
     <p class="panel-note" id="panelNote"></p>
     <div class="stats">
-      <div class="stat"><div class="stat-value" id="statYear">0</div><div class="stat-label" id="statYearLabel">launches in 1957</div></div>
-      <div class="stat"><div class="stat-value" id="statTotal">0</div><div class="stat-label" id="statTotalLabel">launches since 1957</div></div>
-      <div class="stat"><div class="stat-value" id="statRate">—</div><div class="stat-label">reached orbit</div></div>
+      <div class="stat"><div class="stat-value" id="statYear">…</div><div class="stat-label" id="statYearLabel">launches this year</div></div>
+      <div class="stat"><div class="stat-value" id="statTotal">…</div><div class="stat-label" id="statTotalLabel">launches so far</div></div>
+      <div class="stat" title="Reached orbit, or set off for the Moon or a planet, as planned. Suborbital test flights are not counted on this site."><div class="stat-value" id="statRate">…</div><div class="stat-label">succeeded</div></div>
     </div>
     <h3 class="panel-h" id="listTitle">Who launched in 1957</h3>
     <ol class="bars" id="bars"></ol>
@@ -45,29 +68,28 @@
     <ol class="bars" id="sites" hidden></ol>
     <h3 class="panel-h" id="rocketTitle" hidden>Most-used rockets</h3>
     <ol class="bars" id="rockets" hidden></ol>
-    <p class="panel-small" id="rocketNote" hidden>Each number counts launches of that kind of rocket. Click a rocket to read what it is.</p>
     <h3 class="panel-h" id="missionTitle" hidden>Launches</h3>
     <ul class="missions" id="missions" hidden></ul>
     <p class="panel-hint" id="panelHint">Click a country, a launch site (white dot) or a planet to see its launches. Click any launch, line on the globe or rocket name to read what it was and how it went.</p>
     <section class="card" id="card" hidden aria-live="polite"></section>
     <button class="more" id="more" aria-expanded="false">Show details</button>
-    <p class="credit">Data: GCAT by Jonathan McDowell. Earth, planet and city-light images: Solar System Scope (CC BY 4.0), based on NASA images. Borders: Natural Earth. Launch paths show roughly the direction each rocket flew, not real tracking data.</p>
+    <p class="credit"><span id="creditData">Data: GCAT by Jonathan McDowell.</span> Orbital launch attempts only (suborbital tests are not included). Earth, planet and city-light images: Solar System Scope (CC BY 4.0), based on NASA images. Borders: Natural Earth. Launch paths show roughly the direction each rocket flew, not real tracking data.</p>
   </aside>
 
   <footer class="timeline" id="timelineBox" aria-label="Timeline">
     <button class="fold fold-down" data-fold="timelineBox" aria-label="Hide the timeline" title="Hide the timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="tl-controls">
-      <button id="play" class="btn-play" aria-label="Play">
+      <button id="play" class="btn-play" aria-label="Play" title="Play or pause (Space bar)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
       </button>
       <div class="speed" role="group" aria-label="Speed">
-        <button data-speed="0.5" class="chip">Slow</button>
-        <button data-speed="1" class="chip is-on">Normal</button>
-        <button data-speed="3" class="chip">Fast</button>
+        <button data-speed="0.5" class="chip" title="About 4 seconds a year">Slow</button>
+        <button data-speed="1" class="chip is-on" title="About 2 seconds a year">Normal</button>
+        <button data-speed="3" class="chip" title="Under a second a year">Fast</button>
       </div>
       <ul class="legend" id="legend"></ul>
     </div>
-    <div class="tl-chart" id="timeline" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1957" aria-valuemax="2026" aria-valuenow="1957"></div>
+    <div class="tl-chart" id="timeline" role="slider" tabindex="0" aria-label="Year" title="Click or drag to pick a year (arrow keys work too)" aria-valuemin="1957" aria-valuemax="2026" aria-valuenow="1957"></div>
   </footer>
 
   <!-- When a box is hidden, only a small tab at the screen edge stays, to bring it back -->

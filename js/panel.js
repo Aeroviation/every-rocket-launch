@@ -88,7 +88,7 @@
     $('statYearLabel').textContent = `${thisYear.length === 1 ? what.replace(/s$/, '') : what} in ${y}`;
     $('statTotal').textContent = fmt(upTo.length);
     $('statTotalLabel').textContent = `${what} from 1957 to ${y}`;
-    $('statRate').nextElementSibling.textContent = sel && sel.type === 'place' ? 'of them launched successfully' : `of these ${what} reached orbit`;
+    $('statRate').nextElementSibling.textContent = sel && sel.type === 'place' ? 'of them launched successfully' : `of these ${what} succeeded`;
     $('statRate').textContent = upTo.length ? Math.round(100 * ok / upTo.length) + '%' : '—';
 
     // Who launched: this year for the world, all years so far for a selection
@@ -123,7 +123,7 @@
     // Most-used rockets: the number is how many times that kind of rocket launched (one rocket per launch)
     const rockets = count(sel ? upTo : thisYear, (l) => l.rocket);
     heading('rocketTitle', sel ? `Most-used rockets, 1957 to ${y}` : `Most-used rockets in ${y}`, 'launches');
-    show(['rocketTitle', 'rockets', 'rocketNote'], rockets.size > 0 && !(sel && sel.type === 'place'));
+    show(['rocketTitle', 'rockets'], rockets.size > 0 && !(sel && sel.type === 'place'));
     bars($('rockets'), top(rockets, 5).map(([label, n]) => ({label, n, onClick: () => App.openRocket(label)})), 'launches', when);
 
     // Single launches: every launch of the year (world, country) or so far (site, planet, organization). Click one to read about it.
@@ -133,8 +133,20 @@
     heading('missionTitle', sel && sel.type === 'place' ? `Every mission, 1957 to ${y}` : sel && sel.type === 'org' ? `Every launch, 1957 to ${y}`
       : sel && sel.type === 'site' ? `Every launch from here, 1957 to ${y}` : `Every launch in ${y} (${fmt(list.length)})`, 'click one');
     missionList(list, 400);
-    $('panelHint').hidden = !!sel;
+    $('panelHint').hidden = !!sel || hintSeen;
   }
+
+  // The "click a country..." tip shows until the first time you click something, then stays away
+  // (remembered in this browser, if it allows that)
+  let hintSeen = false;
+  try { hintSeen = localStorage.getItem('erl-hint-seen') === '1'; } catch (e) { /* no storage: show the tip each visit */ }
+  const seen = () => {
+    if (hintSeen) return;
+    hintSeen = true; $('panelHint').hidden = true;
+    try { localStorage.setItem('erl-hint-seen', '1'); } catch (e) { /* fine */ }
+  };
+  App.on('change', (patch) => { if (patch.selected) seen(); });
+  App.on('card', (entry) => { if (entry) seen(); });
 
   // On phones the panel starts small; this button opens the rest
   $('more').addEventListener('click', () => {

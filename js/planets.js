@@ -73,6 +73,8 @@
   }
 
   let T, holder, earth, planets = {}, paths = [];
+  // When two name tags would overlap, the one earlier here shows (places with more missions first)
+  const TAG_ORDER = ['moon', 'mars', 'venus', 'sun', 'small', 'jupiter', 'saturn', 'mercury', 'uranus', 'neptune', 'pluto'];
   function build() {
     T = borrow();
     if (!T) return setTimeout(build, 300); // wait until the globe has finished loading
@@ -291,12 +293,49 @@
       const c = new T.Vec3(P.pos.x, P.pos.y, P.pos.z);
       const top = c.clone().add(new T.Vec3(0, R * L.size * 1.15, 0).applyQuaternion(cam.quaternion)).project(cam);
       const mid = c.clone().project(cam);
-      const sx = (top.x + 1) / 2 * w, sy = (1 - top.y) / 2 * h;
+      const [tagW, tagH] = tagSize.get(P.tag) || [0, 24];
+      let sy = (1 - top.y) / 2 * h;
+      if (sy - tagH < 4) sy = (1 - mid.y) * h - sy + tagH;   // too close to the top edge: the tag goes under the planet instead
+      const sx = Math.min(Math.max((top.x + 1) / 2 * w, tagW / 2 + 4), w - tagW / 2 - 4);   // and never sticks out at the sides
       const behind = c.distanceTo(cam.position) > camDist &&
         Math.hypot((mid.x - earthScreen.x) * w / 2, (mid.y - earthScreen.y) * h / 2) < earthR;
       P.tag.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`;
-      P.tag.hidden = behind || mid.z > 1;
+      P.hide = behind || mid.z > 1 || Math.abs(mid.x) > 1 || underBox(P.tag, sx, sy);
+      P.tagAt = [sx, sy];
     }
+    // Two tags on top of each other can't be read, so the second one waits until they drift apart.
+    // The picked planet's tag always shows; after that, places with more missions go first.
+    const sel = App.selected && App.selected.type === 'place' ? App.selected.key : null;
+    const shown = [];
+    for (const k of TAG_ORDER.filter((x) => planets[x]).sort((a, b) => (b === sel) - (a === sel))) {
+      const P = planets[k];
+      if (!P.hide) {
+        const [w, h] = tagSize.get(P.tag) || [90, 34], [sx, sy] = P.tagAt;
+        const box = [sx - w / 2, sy - h, sx + w / 2, sy];
+        if (shown.some((o) => box[0] < o[2] + 2 && box[2] > o[0] - 2 && box[1] < o[3] + 2 && box[3] > o[1] - 2)) P.hide = true;
+        else shown.push(box);
+      }
+      if (P.tag.hidden !== P.hide) P.tag.hidden = P.hide;   // only touch the page when it changes
+    }
+  }
+  // A name tag that would sit under the side panel, the timeline, the year or the top bar is hidden
+  // (the boxes are see-through, so tags behind them showed as a muddle). Their outlines are re-read now and then.
+  let boxes = [], boxesAge = 99;
+  const tagSize = new Map();
+  const BOX_IDS = ['panel', 'timelineBox', 'readout'];
+  function underBox(tag, sx, sy) {
+    if (++boxesAge > 30) {
+      boxesAge = 0;
+      boxes = BOX_IDS.map((id) => document.getElementById(id)).filter((b) => b && !b.classList.contains('is-closed'))
+        .flatMap((b) => (b.id === 'readout' ? [...b.querySelectorAll('.year-row > *, .chapter')] : [b]))   // the year, its button and the chapter text, not the empty space beside them
+        .map((b) => b.getBoundingClientRect());
+      document.querySelectorAll('.nav-right, .brand').forEach((n) => boxes.push(n.getBoundingClientRect()));
+    }
+    let size = tagSize.get(tag);
+    if ((!size || boxesAge === 0) && tag.offsetWidth) tagSize.set(tag, size = [tag.offsetWidth, tag.offsetHeight]);   // measured now and then, not every frame
+    const [w, h] = size || [90, 34];
+    const l = sx - w / 2, r = sx + w / 2, t = sy - h, b = sy;
+    return boxes.some((x) => x.width && l < x.right + 4 && r > x.left - 4 && t < x.bottom + 4 && b > x.top - 4);
   }
 
   // A bright dot travels along each path, again and again

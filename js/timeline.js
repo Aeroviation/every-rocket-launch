@@ -20,7 +20,9 @@
 
   let x, svg, W, H, m;
   function draw() {
-    W = box.clientWidth; H = box.clientHeight; m = {t: 12, r: 4, b: 18, l: 4};
+    W = box.clientWidth; H = box.clientHeight;
+    const names = W >= 600 && H >= 60;   // chapter names above the bars, when there's room for them
+    m = {t: names ? 12 : 4, r: 4, b: 18, l: 4};
     box.replaceChildren();
     svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Launches per year, 1957 to 2026');
     const years = App.byYear;
@@ -30,7 +32,7 @@
     const y = d3.scaleLinear().domain([0, d3.max(years, val) || 1]).range([H - m.b, m.t]);
 
     // Chapter names
-    App.CHAPTERS.forEach((c) => svg.append('text').attr('class', 'tl-band').attr('x', x(c.from)).attr('y', 9).text(W < 600 ? '' : c.name));
+    App.CHAPTERS.forEach((c) => svg.append('text').attr('class', 'tl-band').attr('x', x(c.from)).attr('y', 9).text(names ? c.name : ''));
 
     const g = svg.append('g');
     years.forEach((d) => {

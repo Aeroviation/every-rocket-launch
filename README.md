@@ -12,6 +12,7 @@ An interactive 3D globe of every orbital rocket launch since Sputnik in 1957, ab
 - Click any launch to read what the mission was and how it went, or why it failed, in plain English. Click any rocket name for its history, launches per year, size and power.
 - Click the Moon or a planet and the camera flies there and follows it along its orbit.
 - Share what you found: the address always matches what's open (for example [#launch-1969-059](https://aeroviation.github.io/every-rocket-launch/#launch-1969-059) is Apollo 11), and "Copy link" copies it.
+- Works on phones and tablets too, held upright or sideways.
 
 ## How it's built
 
