@@ -1,0 +1,230 @@
+/* Look of the whole site. One color per launcher group, used everywhere. */
+:root {
+  --bg: #000000;
+  --glass: rgba(10, 16, 34, 0.55);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #eef1f8;
+  --muted: #9aa3b8;
+  --accent: #338ced;
+  --g0: #338ced; /* Soviet Union / Russia */
+  --g1: #e76624; /* USA (other than SpaceX) */
+  --g2: #00a888; /* SpaceX */
+  --g3: #d28e05; /* China */
+  --g4: #e24d8b; /* Everyone else */
+  --fail: #ff4d4f;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --panel-w: 340px;
+  --tl-h: 150px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); overflow: hidden; }
+#stars, #globe { position: fixed; inset: 0; }
+#stars { width: 100%; height: 100%; }   /* the star canvas is drawn extra sharp on Retina screens; this keeps it exactly screen-sized */
+#globe { z-index: 0; }
+.nav, .readout, .panel, .timeline { z-index: 2; }
+button { font: inherit; color: var(--text); cursor: pointer; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Glass panels slide in after the globe appears */
+.nav, .readout, .panel, .timeline { transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .9s; }
+body.intro .nav { transform: translateY(-120%); opacity: 0; }
+body.intro .readout { transform: translateX(-30px); opacity: 0; }
+body.intro .panel { transform: translateX(110%); opacity: 0; }
+body.intro .timeline { transform: translateY(120%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .nav, .readout, .panel, .timeline { transition: none; } }
+
+/* Opening animation (intro.js): dark until the 3D scene loads, planet names hidden while it plays */
+#globe, .planet-tags { transition: opacity .9s; }
+body.intro-wait #globe { opacity: 0; }
+body.intro .planet-tags { opacity: 0; pointer-events: none; }
+.intro-skip { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 9px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: var(--text); font-size: 14px;
+  backdrop-filter: blur(6px); animation: skip-in .6s .4s both; }
+.intro-skip:hover { background: rgba(255,255,255,.16); }
+@keyframes skip-in { from { opacity: 0; transform: translateY(8px); } }
+.tab.replay { background: none; border: 0; }
+.tab.replay:hover { color: var(--text); }
+
+.nav { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.nav > * { pointer-events: auto; }
+.brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 4px; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 4px; backdrop-filter: blur(8px); }
+.tab { padding: 6px 14px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 14px; }
+.tab.is-on { background: rgba(255,255,255,.1); color: var(--text); }
+.tab.is-soon { opacity: .5; cursor: default; }
+
+.readout { position: fixed; top: 64px; left: 20px; width: min(340px, calc(100% - var(--panel-w) - 60px)); pointer-events: none; }
+.year { font-size: clamp(56px, 7vw, 92px); font-weight: 700; line-height: .95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff, #8fb8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chapter { margin-top: 10px; border-left: 3px solid var(--accent); padding-left: 12px; transition: border-color .6s; }
+.chapter-name { font-weight: 650; font-size: 18px; }
+.chapter-text { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+.panel { position: fixed; top: 64px; right: 16px; bottom: calc(var(--tl-h) + 28px); width: var(--panel-w); overflow-y: auto;
+  background: rgba(10, 16, 34, 0.88); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+/* (no blurred-glass effect on the big panels: blurring the moving 3D view behind them every frame was a big cause of lag) */
+.crumbs { font-size: 13px; color: var(--muted); min-height: 20px; }
+.crumbs button { background: none; border: 0; padding: 0; color: var(--accent); }
+.crumbs span { margin: 0 6px; }
+.panel-title { margin: 2px 0 2px; font-size: 22px; line-height: 1.2; }
+.panel-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.panel-note:empty { display: none; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.stat { background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; }
+.stat-value { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.panel-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+/* Long lists scroll inside the panel instead of being cut short */
+#bars { max-height: 260px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; align-items: center; font-size: 13px; }
+.bars .name { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bars .track { grid-column: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; }
+.bars .fill { height: 100%; border-radius: 3px; transition: width .4s; }
+.bars .num { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bars button.name { background: none; border: 0; padding: 0; text-align: left; }
+.bars button.name:hover { color: #fff; text-decoration: underline; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.panel-hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+.timeline { position: fixed; left: 16px; right: 16px; bottom: 24px; height: var(--tl-h); display: grid; grid-template-rows: auto 1fr; gap: 4px;
+  background: rgba(10, 16, 34, 0.88); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; }
+.tl-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); display: grid; place-items: center; flex: none; }
+.btn-play svg { width: 20px; height: 20px; fill: currentColor; }
+.btn-play.pulse { animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(51,140,237,.55); } 70% { box-shadow: 0 0 0 14px rgba(51,140,237,0); } 100% { box-shadow: 0 0 0 0 rgba(51,140,237,0); } }
+.speed { display: flex; gap: 4px; }
+.chip { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted); font-size: 13px; }
+.chip.is-on { color: var(--text); background: rgba(255,255,255,.09); }
+.legend { list-style: none; display: flex; gap: 14px; flex: 1 1 0; margin: 0 0 0 12px; padding: 2px 0 4px; font-size: 12px; color: var(--muted);
+  overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent;
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); } /* one row that scrolls sideways */
+.legend li { display: flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+.legend li[hidden] { display: none; }
+.legend button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.legend button:hover { color: #fff; text-decoration: underline; }
+.legend i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.tl-chart { position: relative; cursor: pointer; touch-action: none; }
+.tl-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tl-chart .tick text { fill: var(--muted); font-size: 11px; }
+.tl-chart .domain, .tl-chart .tick line { stroke: rgba(255,255,255,.2); }
+.tl-head { stroke: #fff; stroke-width: 1.5; }
+.tl-band { font-size: 11px; fill: var(--muted); }
+
+.globe-tip { font: 13px/1.45 var(--font); background: rgba(10,16,34,.94); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--text); }
+.globe-tip span { color: var(--muted); }
+
+.credit { margin: 16px 0 0; font-size: 11px; color: #6f7890; line-height: 1.4; }
+.more { display: none; }
+.chapter { text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+
+@media (max-width: 820px) {
+  :root { --tl-h: 120px; }
+  .readout { width: calc(100% - 40px); }
+  .year { font-size: 48px; }
+  .chapter-text { display: none; }
+  .panel { top: auto; left: 12px; right: 12px; width: auto; bottom: calc(var(--tl-h) + 30px); max-height: 50vh; padding: 12px 14px; }
+  .panel:not(.open) .panel-h, .panel:not(.open) .bars, .panel:not(.open) .missions, .panel:not(.open) .panel-small, .panel:not(.open) .panel-hint, .panel:not(.open) .credit, .panel:not(.open) .panel-note { display: none; }
+  .panel-title { font-size: 18px; }
+  .stats { margin: 6px 0 4px; }
+  .stat-value { font-size: 18px; }
+  .more { display: block; width: 100%; margin-top: 6px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; padding: 6px; color: var(--muted); font-size: 13px; }
+  .timeline { left: 12px; right: 12px; bottom: 12px; }
+  .legend { flex-basis: 100%; margin-left: 0; }
+}
+
+/* Lists of individual launches in the side panel */
+.missions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.missions li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+.missions .ok { color: #3ddc84; font-weight: 700; }
+.missions .bad { color: var(--fail); font-weight: 700; }
+.missions .m-name { font-weight: 600; overflow-wrap: anywhere; }
+.missions .m-sub { grid-column: 2; color: var(--muted); font-size: 12px; }
+.missions .m-more { grid-column: 1 / -1; color: var(--muted); font-size: 12px; border: 0; }
+
+/* Planet name tags: a layer over the globe; planets.js moves each tag every frame */
+.planet-tags { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.planet-tag { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: auto; display: flex; flex-direction: column; align-items: center;
+  background: rgba(10,16,34,.7); border: 1px solid var(--line); border-radius: 10px; padding: 3px 9px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.planet-tag:hover, .planet-tag.is-on { border-color: #8fb8ff; background: rgba(30,50,90,.85); }
+.planet-count { color: var(--muted); font-size: 11px; }
+[hidden] { display: none !important; }
+
+/* A launcher group pops into the legend the year it first launches */
+.legend li.pop { animation: pop 0.9s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+.legend li.pop i { animation: glow 1.4s ease-out; }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 currentColor; } 30% { box-shadow: 0 0 10px 3px rgba(255,255,255,.7); } 100% { box-shadow: none; } }
+
+/* Open/close arrows (main.js). The arrow points the way the box goes: the year slides out left,
+   the side panel out right, the timeline down. Once hidden, only a small tab stays at the screen edge. */
+.fold { width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,.07); border: 1px solid var(--line); pointer-events: auto; }
+.fold:hover { background: rgba(255,255,255,.16); }
+.fold svg, .reopen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fold-left svg { transform: rotate(180deg); }
+.fold-down svg { transform: rotate(90deg); }
+.year-row { display: flex; align-items: center; gap: 10px; }
+.panel > .fold { position: sticky; top: 0; float: right; margin: -4px -6px 0 8px; z-index: 1; }
+.timeline > .fold { position: absolute; top: 8px; right: 10px; z-index: 1; }
+.timeline .tl-controls { padding-right: 36px; }
+.readout.is-closed { transform: translateX(calc(-100% - 40px)); opacity: 0; }
+.panel.is-closed { transform: translateX(calc(100% + 40px)); opacity: 0; }
+.timeline.is-closed { transform: translateY(calc(100% + 40px)); opacity: 0; }
+.reopen { position: fixed; z-index: 3; display: grid; place-items: center; padding: 0; color: var(--text);
+  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(8px); opacity: .75; animation: tab-in .4s .3s both; }
+.reopen:hover { opacity: 1; background: rgba(40,50,80,.8); }
+.reopen[hidden] { display: none; }
+.reopen-left { left: 0; top: 72px; width: 24px; height: 48px; border-left: 0; border-radius: 0 10px 10px 0; }
+.reopen-right { right: 0; top: 72px; width: 24px; height: 48px; border-right: 0; border-radius: 10px 0 0 10px; }
+.reopen-right svg { transform: rotate(180deg); }
+.reopen-down { bottom: 0; left: 50%; margin-left: -24px; width: 48px; height: 24px; border-bottom: 0; border-radius: 10px 10px 0 0; }
+.reopen-down svg { transform: rotate(-90deg); }
+@keyframes tab-in { from { opacity: 0; } }
+body.intro .reopen { display: none; }
+
+/* What a list's numbers count, at the right of its heading (e.g. "launches") */
+.panel-h .unit { float: right; font-weight: 400; font-size: 12px; color: #8d96ad; }
+.panel-small { margin: 6px 0 0; font-size: 12px; color: #8d96ad; line-height: 1.4; }
+#missions { max-height: 340px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.missions li { display: block; padding: 0; }
+.missions .m-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 8px; width: 100%; padding: 6px 4px; border-radius: 6px; cursor: pointer; }
+.missions .m-row:hover, .missions .m-row:focus-visible { background: rgba(143,184,255,.12); }
+.missions .m-row:focus-visible { outline: 2px solid #8fb8ff; outline-offset: -2px; }
+
+/* Launch and rocket cards (cards.js): they replace the panel's content until you go back */
+.panel.has-card > :not(.card):not(.fold) { display: none !important; }
+.card { font-size: 14px; line-height: 1.5; }
+.card-top { display: flex; justify-content: space-between; gap: 8px; margin: 0 34px 8px 0; }
+.card-link { background: none; border: 0; padding: 0; color: #8fb8ff; font: inherit; cursor: pointer; text-align: left; }
+.card-link:hover { text-decoration: underline; color: #fff; }
+.card-top .card-link { font-size: 13px; }
+.card-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.card-title { margin: 2px 0 6px; font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; outline: none; }
+.card-sub { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.card-badge { display: inline-block; font-weight: 650; font-size: 13px; padding: 2px 10px; border-radius: 999px; margin-bottom: 10px; }
+.card-badge.ok { background: rgba(61,220,132,.14); color: #5fe39a; }
+.card-badge.bad { background: rgba(255,77,79,.16); color: #ff7b7d; }
+.card-badge.part { background: rgba(255,196,77,.15); color: #ffcf6e; }
+.card-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0 0 4px; font-size: 13px; }
+.card-facts dt { color: var(--muted); }
+.card-facts dd { margin: 0; overflow-wrap: anywhere; }
+.card-h { font-size: 13px; font-weight: 650; color: var(--muted); margin: 16px 0 4px; text-transform: none; }
+.card p { margin: 0 0 6px; }
+.card-list { margin: 0 0 6px; padding-left: 18px; }
+.card-list li { margin: 2px 0; }
+.card-raw, .card-src { color: #8d96ad; font-size: 12px; }
+.card-explain { background: rgba(143,184,255,.08); border-left: 3px solid #8fb8ff; padding: 6px 10px; border-radius: 0 8px 8px 0; }
+.card-story { color: #d6dcea; }
+.card-stats { margin: 6px 0 10px; }
+.card-loading { color: var(--muted); }
+.card-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; }
+.card-chart-wrap { margin: 2px 0 4px; }
+.card-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.card-chart rect[fill="transparent"]:hover { fill: rgba(255,255,255,.08); }
+.card-axis { fill: #8d96ad; font-size: 10px; }
+.card-key { font-size: 12px; color: #8d96ad; display: flex; gap: 6px; align-items: center; }
+.card-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 6px; }
+.card-missions { max-height: 360px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.panel.has-card { background: rgba(10, 16, 34, 0.97); }   /* easier to read long text over the moving globe */

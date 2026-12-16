@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every rocket launch, 1957 to now</title>
+  <meta name="claude:search" content="An interactive 3D globe of every orbital rocket launch since 1957. Dotted launch paths streak out of 46 launch sites year by year, colored by who launched them, with a timeline chart along the bottom that doubles as the play button and year slider. Click a country to fly to it and see its launch history in a side panel. Dark space theme with a starfield.">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="intro">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div id="globe" aria-label="3D globe of rocket launches. Drag to spin, scroll to zoom, click a country."></div>
+
+  <nav class="nav">
+    <a class="brand" href="#">Every Rocket Launch</a>
+    <div class="tabs">
+      <a class="tab is-on" href="#" aria-current="page">Globe</a>
+      <span class="tab is-soon" title="Coming in a later step">Charts</span>
+      <button class="tab replay" id="replayIntro" title="Play the opening animation again">Replay intro</button>
+    </div>
+  </nav>
+
+  <section class="readout" id="readout" aria-live="polite">
+    <div class="year-row"><div class="year" id="year">1957</div><button class="fold fold-left" data-fold="readout" aria-label="Hide the year" title="Hide the year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="chapter" id="chapter">
+      <div class="chapter-name" id="chapterName"></div>
+      <p class="chapter-text" id="chapterText"></p>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Details">
+    <button class="fold fold-right" data-fold="panel" aria-label="Hide the side panel" title="Hide the side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="crumbs" id="crumbs"></div>
+    <h2 class="panel-title" id="panelTitle">The whole world</h2>
+    <p class="panel-note" id="panelNote"></p>
+    <div class="stats">
+      <div class="stat"><div class="stat-value" id="statYear">0</div><div class="stat-label" id="statYearLabel">launches in 1957</div></div>
+      <div class="stat"><div class="stat-value" id="statTotal">0</div><div class="stat-label" id="statTotalLabel">launches since 1957</div></div>
+      <div class="stat"><div class="stat-value" id="statRate">—</div><div class="stat-label">reached orbit</div></div>
+    </div>
+    <h3 class="panel-h" id="listTitle">Who launched in 1957</h3>
+    <ol class="bars" id="bars"></ol>
+    <h3 class="panel-h" id="siteTitle" hidden>Launch sites used</h3>
+    <ol class="bars" id="sites" hidden></ol>
+    <h3 class="panel-h" id="rocketTitle" hidden>Most-used rockets</h3>
+    <ol class="bars" id="rockets" hidden></ol>
+    <p class="panel-small" id="rocketNote" hidden>Each number counts launches of that kind of rocket. Click a rocket to read what it is.</p>
+    <h3 class="panel-h" id="missionTitle" hidden>Launches</h3>
+    <ul class="missions" id="missions" hidden></ul>
+    <p class="panel-hint" id="panelHint">Click a country, a launch site (white dot) or a planet to see its launches. Click any launch, line on the globe or rocket name to read what it was and how it went.</p>
+    <section class="card" id="card" hidden aria-live="polite"></section>
+    <button class="more" id="more" aria-expanded="false">Show details</button>
+    <p class="credit">Data: GCAT by Jonathan McDowell. Earth, planet and city-light images: Solar System Scope (CC BY 4.0), based on NASA images. Borders: Natural Earth. Launch paths show roughly the direction each rocket flew, not real tracking data.</p>
+  </aside>
+
+  <footer class="timeline" id="timelineBox" aria-label="Timeline">
+    <button class="fold fold-down" data-fold="timelineBox" aria-label="Hide the timeline" title="Hide the timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="tl-controls">
+      <button id="play" class="btn-play" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="speed" role="group" aria-label="Speed">
+        <button data-speed="0.5" class="chip">Slow</button>
+        <button data-speed="1" class="chip is-on">Normal</button>
+        <button data-speed="3" class="chip">Fast</button>
+      </div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+    <div class="tl-chart" id="timeline" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1957" aria-valuemax="2026" aria-valuenow="1957"></div>
+  </footer>
+
+  <!-- When a box is hidden, only a small tab at the screen edge stays, to bring it back -->
+  <button class="reopen reopen-left" data-unfold="readout" hidden aria-label="Show the year" title="Show the year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="reopen reopen-right" data-unfold="panel" hidden aria-label="Show the side panel" title="Show the side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="reopen reopen-down" data-unfold="timelineBox" hidden aria-label="Show the timeline" title="Show the timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+
+  <script src="lib/d3.min.js"></script>
+  <script src="lib/topojson-client.min.js"></script>
+  <script src="lib/globe.gl.min.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="data/launches.js"></script>
+  <script src="data/launches-by-year.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/stars.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/planet-looks.js"></script>
+  <script src="js/planets.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/perf.js"></script>
+  <script src="js/jet-model.js"></script>
+  <script src="js/intro.js"></script>
+</body>
+</html>
